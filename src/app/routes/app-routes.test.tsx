@@ -61,8 +61,6 @@ describe("App routing & providers", () => {
       storage: localStorage,
       autoSignInDefaultUser: true,
     });
-    const { projects } = await client.listProjects();
-    const firstId = projects[0]!.id;
 
     render(
       <AppProviders client={client}>
@@ -72,7 +70,7 @@ describe("App routing & providers", () => {
       </AppProviders>,
     );
 
-    expect(await screen.findByRole("heading", { name: `Proyek ${firstId}` })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Peluncuran Beta" })).toBeInTheDocument();
   });
 
   it("mengarahkan pengguna yang sudah masuk dari /login dan /register ke proyek aktif pertama", async () => {
@@ -80,8 +78,6 @@ describe("App routing & providers", () => {
       storage: localStorage,
       autoSignInDefaultUser: true,
     });
-    const { projects } = await client.listProjects();
-    const firstId = projects[0]!.id;
 
     render(
       <AppProviders client={client}>
@@ -91,7 +87,7 @@ describe("App routing & providers", () => {
       </AppProviders>,
     );
 
-    expect(await screen.findByRole("heading", { name: `Proyek ${firstId}` })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Peluncuran Beta" })).toBeInTheDocument();
   });
 
   it("mengarahkan rute tidak dikenal ke /", async () => {

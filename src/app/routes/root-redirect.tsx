@@ -21,7 +21,7 @@ export function RootRedirect() {
 
   if (projectsQuery.isPending) {
     return (
-      <div className="mx-auto max-w-[1280px] p-7" aria-busy="true" aria-label="Memuat proyek">
+      <div className="mx-auto max-w-7xl p-7" aria-busy="true" aria-label="Memuat proyek">
         <Skeleton className="mb-4 h-7 w-48" />
         <Skeleton className="h-4 w-72" />
       </div>
@@ -47,9 +47,5 @@ export function RootRedirect() {
     return <Navigate to={`/projects/${firstProject.id}`} replace />;
   }
 
-  return (
-    <main className="mx-auto flex min-h-screen max-w-[1280px] items-center justify-center p-7">
-      <p className="text-[15px] text-muted">Belum ada proyek.</p>
-    </main>
-  );
+  return <Navigate to="/projects" replace />;
 }

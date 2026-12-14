@@ -1,5 +1,7 @@
 import { Navigate, Outlet } from "react-router";
 import { useAuth } from "@/app/providers/auth-context";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { ProjectNavigation } from "@/features/projects/project-navigation";
 
 export function MainLayout() {
   const { isAuthenticated } = useAuth();
@@ -9,8 +11,11 @@ export function MainLayout() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-[1280px] bg-bg text-ink">
-      <Outlet />
-    </div>
+    <SidebarProvider>
+      <ProjectNavigation />
+      <SidebarInset>
+        <Outlet />
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

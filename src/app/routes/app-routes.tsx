@@ -2,33 +2,40 @@ import { Navigate, Route, Routes, useParams } from "react-router";
 import { AuthLayout } from "@/app/layouts/auth";
 import { MainLayout } from "@/app/layouts/main";
 import { RootRedirect } from "@/app/routes/root-redirect";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LoginPage } from "@/features/auth/login-page";
+import { RegisterPage } from "@/features/auth/register-page";
+import { useProjectsQuery } from "@/features/projects/use-projects";
 
-function LoginPlaceholder() {
+function EmptyProjectsPlaceholder() {
   return (
-    <section className="w-full max-w-sm">
-      <h1 className="text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-ink">
-        Masuk ke Plain
-      </h1>
-    </section>
-  );
-}
-
-function RegisterPlaceholder() {
-  return (
-    <section className="w-full max-w-sm">
-      <h1 className="text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-ink">
-        Buat akun Plain
-      </h1>
+    <section className="flex min-h-[240px] items-center justify-center">
+      <p className="text-[15px] text-muted">Belum ada proyek.</p>
     </section>
   );
 }
 
 function ProjectBoardPlaceholder() {
   const { projectId } = useParams();
+  const projectsQuery = useProjectsQuery();
+
+  if (projectsQuery.isPending) {
+    return (
+      <div aria-busy="true" aria-label="Memuat proyek">
+        <Skeleton className="h-8 w-56" />
+      </div>
+    );
+  }
+
+  const project = projectsQuery.data?.projects.find((item) => item.id === projectId);
+  if (!project) {
+    return <p className="text-[15px] text-muted">Proyek tidak ditemukan.</p>;
+  }
+
   return (
-    <section className="px-5 py-6 md:px-8 md:py-7">
+    <section>
       <h1 className="text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-ink">
-        Proyek {projectId}
+        {project.name}
       </h1>
     </section>
   );
@@ -40,11 +47,12 @@ export function AppRoutes() {
       <Route path="/" element={<RootRedirect />} />
 
       <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPlaceholder />} />
-        <Route path="/register" element={<RegisterPlaceholder />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
       </Route>
 
       <Route element={<MainLayout />}>
+        <Route path="/projects" element={<EmptyProjectsPlaceholder />} />
         <Route path="/projects/:projectId" element={<ProjectBoardPlaceholder />} />
       </Route>
 
