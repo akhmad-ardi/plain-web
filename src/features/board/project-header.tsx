@@ -7,6 +7,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Progress } from "@/components/ui/progress";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export interface ProjectHeaderProps {
   projectName: string;
@@ -59,13 +60,20 @@ export function ProjectHeader({
         />
         {searchQuery.length > 0 ? (
           <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              size="icon-xs"
-              aria-label="Hapus pencarian"
-              onClick={() => onSearchChange("")}
-            >
-              <X className="size-3.5" aria-hidden="true" />
-            </InputGroupButton>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <InputGroupButton
+                    size="icon-xs"
+                    aria-label="Hapus pencarian"
+                    onClick={() => onSearchChange("")}
+                  />
+                }
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>Hapus pencarian</TooltipContent>
+            </Tooltip>
           </InputGroupAddon>
         ) : null}
       </InputGroup>

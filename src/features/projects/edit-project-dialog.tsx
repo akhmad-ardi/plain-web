@@ -8,8 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { Project, UpdateProjectInput } from "@/lib/contracts";
 import { PlainApiError } from "@/lib/schemas/api-error";
 import { UpdateProjectInputSchema } from "@/lib/schemas/project";
@@ -59,8 +59,8 @@ function EditProjectForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="edit-project-name">Nama proyek</Label>
+      <Field data-invalid={Boolean(errorMessage)}>
+        <FieldLabel htmlFor="edit-project-name">Nama proyek</FieldLabel>
         <Input
           id="edit-project-name"
           autoFocus
@@ -76,12 +76,8 @@ function EditProjectForm({
           aria-describedby={errorMessage ? "edit-project-name-error" : undefined}
           disabled={isSaving}
         />
-        {errorMessage ? (
-          <p id="edit-project-name-error" className="text-[13px] leading-[1.4] text-pri-high">
-            {errorMessage}
-          </p>
-        ) : null}
-      </div>
+        <FieldError id="edit-project-name-error">{errorMessage}</FieldError>
+      </Field>
 
       <DialogFooter>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isSaving}>

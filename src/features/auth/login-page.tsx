@@ -5,8 +5,8 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   mapAuthIssuesToFieldErrors,
   type AuthFieldErrors,
@@ -76,8 +76,8 @@ export function LoginPage() {
           </Alert>
         ) : null}
 
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="login-email">Email</Label>
+        <Field data-invalid={Boolean(fieldErrors.email)}>
+          <FieldLabel htmlFor="login-email">Email</FieldLabel>
           <Input
             id="login-email"
             name="email"
@@ -94,15 +94,11 @@ export function LoginPage() {
             aria-invalid={Boolean(fieldErrors.email)}
             aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
           />
-          {fieldErrors.email ? (
-            <p id="login-email-error" className="text-[13px] leading-[1.4] text-pri-high">
-              {fieldErrors.email}
-            </p>
-          ) : null}
-        </div>
+          <FieldError id="login-email-error">{fieldErrors.email}</FieldError>
+        </Field>
 
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="login-password">Kata sandi</Label>
+        <Field data-invalid={Boolean(fieldErrors.password)}>
+          <FieldLabel htmlFor="login-password">Kata sandi</FieldLabel>
           <Input
             id="login-password"
             name="password"
@@ -119,12 +115,8 @@ export function LoginPage() {
             aria-invalid={Boolean(fieldErrors.password)}
             aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
           />
-          {fieldErrors.password ? (
-            <p id="login-password-error" className="text-[13px] leading-[1.4] text-pri-high">
-              {fieldErrors.password}
-            </p>
-          ) : null}
-        </div>
+          <FieldError id="login-password-error">{fieldErrors.password}</FieldError>
+        </Field>
 
         <Button type="submit" variant="primary" disabled={isSubmitting} className="mt-1 w-full">
           {isSubmitting ? "Memproses..." : "Masuk"}

@@ -4,11 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Toaster } from "@/components/ui/toast";
+import { createToastManager } from "@/components/ui/toast-manager";
 
 describe("Plain UI primitives", () => {
   it("merender Button varian primary, ghost, icon, dan disabled state", async () => {
@@ -93,5 +98,33 @@ describe("Plain UI primitives", () => {
 
     const skeleton = screen.getByTestId("skeleton-box");
     expect(skeleton).toHaveClass("bg-line", "rounded-ctl");
+  });
+
+  it("merender Field, Textarea, Switch, dan Toaster memakai token murni Plain", async () => {
+    const user = userEvent.setup();
+    const manager = createToastManager();
+
+    render(
+      <Toaster toastManager={manager}>
+        <Field data-invalid="true">
+          <FieldLabel htmlFor="task-title">Judul tugas</FieldLabel>
+          <Textarea id="task-title" aria-invalid="true" />
+          <FieldError>Judul tugas wajib diisi</FieldError>
+        </Field>
+        <Switch aria-label="Mode gelap" />
+      </Toaster>,
+    );
+
+    const textarea = screen.getByLabelText("Judul tugas");
+    expect(textarea).toHaveClass("rounded-card", "border-line", "bg-surface", "aria-invalid:border-pri-high");
+    expect(screen.getByText("Judul tugas wajib diisi")).toHaveClass("text-pri-high");
+
+    const switchEl = screen.getByRole("switch", { name: "Mode gelap" });
+    expect(switchEl).toHaveClass("data-checked:bg-accent", "data-unchecked:bg-line");
+    await user.click(switchEl);
+    expect(switchEl).toHaveAttribute("aria-checked", "true");
+
+    manager.add({ title: "Tugas ditambahkan", type: "success" });
+    expect(await screen.findByText("Tugas ditambahkan")).toBeInTheDocument();
   });
 });

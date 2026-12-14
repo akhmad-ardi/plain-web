@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getAdjacentStatus } from "@/features/board/board-utils";
 import { PriorityBadge } from "@/features/board/priority-badge";
 import type { Task } from "@/lib/contracts";
@@ -58,36 +59,57 @@ export function TaskCard({
         />
 
         <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="icon"
-            size="icon"
-            disabled={!canMoveLeft || disabled}
-            aria-label={`Pindah "${task.title}" ke kolom sebelumnya`}
-            onClick={() => onMoveDirection(task, "left")}
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            variant="icon"
-            size="icon"
-            disabled={!canMoveRight || disabled}
-            aria-label={`Pindah "${task.title}" ke kolom berikutnya`}
-            onClick={() => onMoveDirection(task, "right")}
-          >
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            variant="icon"
-            size="icon"
-            disabled={disabled}
-            aria-label={`Hapus tugas "${task.title}"`}
-            onClick={() => onDelete(task.id)}
-          >
-            <Trash2 className="size-4" aria-hidden="true" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="icon"
+                  size="icon"
+                  disabled={!canMoveLeft || disabled}
+                  aria-label={`Pindah "${task.title}" ke kolom sebelumnya`}
+                  onClick={() => onMoveDirection(task, "left")}
+                />
+              }
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipContent>Pindah ke kolom sebelumnya</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="icon"
+                  size="icon"
+                  disabled={!canMoveRight || disabled}
+                  aria-label={`Pindah "${task.title}" ke kolom berikutnya`}
+                  onClick={() => onMoveDirection(task, "right")}
+                />
+              }
+            >
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipContent>Pindah ke kolom berikutnya</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="icon"
+                  size="icon"
+                  disabled={disabled}
+                  aria-label={`Hapus tugas "${task.title}"`}
+                  onClick={() => onDelete(task.id)}
+                />
+              }
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipContent>Hapus tugas</TooltipContent>
+          </Tooltip>
         </div>
       </div>
     </article>
