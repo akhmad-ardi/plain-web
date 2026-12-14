@@ -38,6 +38,24 @@ describe("Halaman Auth V2 (/login & /register)", () => {
     expect(screen.getByLabelText("Kata sandi")).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("menampilkan pesan validasi format email pada /login", async () => {
+    const user = userEvent.setup();
+    const client = new MockPlainApiClient({
+      storage: localStorage,
+      autoSignInDefaultUser: false,
+    });
+    renderAuthRoute("/login", client);
+
+    await user.type(screen.getByLabelText("Email"), "format-salah");
+    await user.type(screen.getByLabelText("Kata sandi"), "plain1234");
+    await user.click(screen.getByRole("button", { name: "Masuk" }));
+
+    expect(screen.getByText("Format email tidak valid")).toBeInTheDocument();
+    const emailInput = screen.getByLabelText("Email");
+    expect(emailInput).toHaveAttribute("aria-invalid", "true");
+    expect(emailInput).toHaveAttribute("aria-describedby", "login-email-error");
+  });
+
   it("menampilkan galat spesifik saat kredensial login salah", async () => {
     const user = userEvent.setup();
     const client = new MockPlainApiClient({
@@ -119,5 +137,25 @@ describe("Halaman Auth V2 (/login & /register)", () => {
     expect(await screen.findByText("Belum ada proyek.")).toBeInTheDocument();
     expect(client.getAccessToken()).toMatch(/^mock-jwt-/);
     expect(JSON.stringify(localStorage)).not.toContain("mock-jwt-");
+
+    await user.click(screen.getByRole("button", { name: "Keluar" }));
+    expect(await screen.findByRole("heading", { name: "Masuk ke Plain" })).toBeInTheDocument();
+    expect(client.getAccessToken()).toBeNull();
+  });
+
+  it("menampilkan validasi wajib diisi saat form /register disubmit kosong", async () => {
+    const user = userEvent.setup();
+    const client = new MockPlainApiClient({
+      storage: localStorage,
+      autoSignInDefaultUser: false,
+    });
+    renderAuthRoute("/register", client);
+
+    await user.click(screen.getByRole("button", { name: "Daftar" }));
+
+    expect(screen.getByText("Email wajib diisi")).toBeInTheDocument();
+    expect(screen.getByText("Kata sandi minimal 8 karakter")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Kata sandi")).toHaveAttribute("aria-invalid", "true");
   });
 });
