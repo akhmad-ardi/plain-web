@@ -1,19 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate } from "react-router";
 import { useAuth } from "@/app/providers/auth-context";
+import { SessionBootstrapFallback } from "@/app/routes/session-bootstrap-fallback";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { queryKeys } from "@/lib/api/query-keys";
 import { PlainApiError } from "@/lib/schemas/api-error";
 
 export function RootRedirect() {
-  const { client, isAuthenticated } = useAuth();
+  const { client, isAuthenticated, isBootstrapping } = useAuth();
 
   const projectsQuery = useQuery({
     queryKey: queryKeys.projects,
     queryFn: () => client.listProjects(),
-    enabled: isAuthenticated,
+    enabled: !isBootstrapping && isAuthenticated,
   });
+
+  if (isBootstrapping) {
+    return <SessionBootstrapFallback />;
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;

@@ -11,12 +11,14 @@ import {
   mapAuthIssuesToFieldErrors,
   type AuthFieldErrors,
 } from "@/features/auth/auth-form-utils";
+import { MockPlainApiClient } from "@/lib/mock/mock-client";
 import { DEFAULT_MOCK_EMAIL, DEFAULT_MOCK_PASSWORD } from "@/lib/mock/seed";
 import { PlainApiError } from "@/lib/schemas/api-error";
 import { LoginInputSchema } from "@/lib/schemas/auth";
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { client, login } = useAuth();
+  const isMockMode = client instanceof MockPlainApiClient;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
@@ -123,14 +125,16 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <div className="flex items-center justify-between gap-2 rounded-ctl border border-line bg-bg px-3 py-2 text-[13px] text-muted">
-        <span className="truncate">
-          Akun demo: {DEFAULT_MOCK_EMAIL} / {DEFAULT_MOCK_PASSWORD}
-        </span>
-        <Button type="button" variant="ghost" size="sm" onClick={handleFillDemo} className="h-7 px-2.5 text-[13px]">
-          Isi akun demo
-        </Button>
-      </div>
+      {isMockMode ? (
+        <div className="flex items-center justify-between gap-2 rounded-ctl border border-line bg-bg px-3 py-2 text-[13px] text-muted">
+          <span className="truncate">
+            Akun demo: {DEFAULT_MOCK_EMAIL} / {DEFAULT_MOCK_PASSWORD}
+          </span>
+          <Button type="button" variant="ghost" size="sm" onClick={handleFillDemo} className="h-7 px-2.5 text-[13px]">
+            Isi akun demo
+          </Button>
+        </div>
+      ) : null}
 
       <p className="flex items-center justify-center gap-1 text-[13px] leading-[1.4] text-muted">
         <span>Belum punya akun?</span>
