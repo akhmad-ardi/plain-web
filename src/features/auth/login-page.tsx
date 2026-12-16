@@ -25,14 +25,14 @@ export function LoginPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleFillDemo = () => {
+  function handleFillDemo() {
     setEmail(DEFAULT_MOCK_EMAIL);
     setPassword(DEFAULT_MOCK_PASSWORD);
     setFieldErrors({});
     setFormError(null);
-  };
+  }
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
 
@@ -56,7 +56,7 @@ export function LoginPage() {
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }
 
   return (
     <Card className="w-full max-w-100 gap-5 p-6 md:p-8">

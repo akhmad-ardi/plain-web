@@ -40,9 +40,9 @@ export function ThemeProvider({ children, initialPreference }: ThemeProviderProp
     }
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = (event: MediaQueryListEvent) => {
+    function handleChange(event: MediaQueryListEvent) {
       setPrefersDark(event.matches);
-    };
+    }
 
     mediaQuery.addEventListener("change", handleChange);
     return () => {
@@ -52,15 +52,15 @@ export function ThemeProvider({ children, initialPreference }: ThemeProviderProp
 
   const resolvedTheme = resolveTheme(preference, prefersDark);
 
-  const setPreference = (next: ThemePreference) => {
+  function setPreference(next: ThemePreference) {
     setPreferenceState(next);
     saveThemePreference(next, getBrowserStorage());
-  };
+  }
 
-  const toggleTheme = () => {
+  function toggleTheme() {
     const next: ThemePreference = resolvedTheme === "dark" ? "light" : "dark";
     setPreference(next);
-  };
+  }
 
   return (
     <ThemeContext.Provider

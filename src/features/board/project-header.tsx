@@ -26,12 +26,12 @@ export function ProjectHeader({
   searchQuery,
   onSearchChange,
 }: ProjectHeaderProps) {
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape" && searchQuery.length > 0) {
       event.preventDefault();
       onSearchChange("");
     }
-  };
+  }
 
   return (
     <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

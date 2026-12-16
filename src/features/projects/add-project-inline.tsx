@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type SubmitEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { useCreateProjectMutation } from "@/features/projects/use-projects";
 import type { Project } from "@/lib/contracts";
@@ -15,13 +15,13 @@ export function AddProjectInline({ onCreated }: AddProjectInlineProps) {
   const [name, setName] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const resetForm = () => {
+  function resetForm() {
     setIsEditing(false);
     setName("");
     setErrorMessage(null);
-  };
+  }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = CreateProjectInputSchema.safeParse({ name });
     if (!parsed.success) {
@@ -41,14 +41,14 @@ export function AddProjectInline({ onCreated }: AddProjectInlineProps) {
         setErrorMessage("Gagal membuat proyek. Coba lagi.");
       }
     }
-  };
+  }
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
       resetForm();
     }
-  };
+  }
 
   if (!isEditing) {
     return (

@@ -52,16 +52,16 @@ export function ProjectNavigation() {
 
   const projects = projectsQuery.data?.projects ?? [];
 
-  const handleSaveRename = async (targetProjectId: string, input: UpdateProjectInput) => {
+  async function handleSaveRename(targetProjectId: string, input: UpdateProjectInput) {
     await updateProjectMutation.mutateAsync({
       projectId: targetProjectId,
       input,
     });
     setProjectToEdit(null);
     toast.add({ title: "Nama proyek diperbarui", type: "success" });
-  };
+  }
 
-  const handleConfirmDelete = async () => {
+  async function handleConfirmDelete() {
     if (!projectToDelete) {
       return;
     }
@@ -76,12 +76,12 @@ export function ProjectNavigation() {
       const nextProject = remaining[0];
       navigate(nextProject ? `/projects/${nextProject.id}` : "/projects", { replace: true });
     }
-  };
+  }
 
-  const handleLogout = async () => {
+  async function handleLogout() {
     await logout();
     navigate("/login", { replace: true });
-  };
+  }
 
   return (
     <>
