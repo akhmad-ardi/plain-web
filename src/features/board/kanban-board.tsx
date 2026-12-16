@@ -41,7 +41,7 @@ export interface KanbanBoardProps {
   visibleTasks: readonly Task[];
 }
 
-const NOOP = () => {};
+function noop() {}
 
 export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardProps) {
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
@@ -72,20 +72,20 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
     ? allTasks.find((task) => task.id === activeTaskId) ?? null
     : null;
 
-  const handleCreateTask = async (input: CreateTaskInput) => {
+  async function handleCreateTask(input: CreateTaskInput) {
     await createTaskMutation.mutateAsync(input);
     toast.add({ title: "Tugas ditambahkan", type: "success" });
-  };
+  }
 
-  const handleCyclePriority = (task: Task) => {
+  function handleCyclePriority(task: Task) {
     const nextPriority = PRIORITY_META[task.priority].next;
     updateTaskMutation.mutate({
       taskId: task.id,
       input: { priority: nextPriority },
     });
-  };
+  }
 
-  const executeMove = (taskId: string, rawInput: unknown) => {
+  function executeMove(taskId: string, rawInput: unknown) {
     const parsed = MoveTaskInputSchema.safeParse(rawInput);
     if (!parsed.success) {
       setMoveError(parsed.error.issues[0]?.message ?? "Tugas gagal dipindah. Coba lagi.");
@@ -102,9 +102,9 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
       taskId,
       input: parsed.data,
     });
-  };
+  }
 
-  const handleMoveDirection = (task: Task, direction: "left" | "right") => {
+  function handleMoveDirection(task: Task, direction: "left" | "right") {
     const targetStatus = getAdjacentStatus(task.status, direction);
     if (!targetStatus) {
       return;
@@ -116,28 +116,28 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
       after_id: neighbors.after_id,
       before_id: neighbors.before_id,
     });
-  };
+  }
 
-  const handleDeleteTask = (taskId: string) => {
+  function handleDeleteTask(taskId: string) {
     deleteTaskMutation.mutate(taskId, {
       onSuccess: () => {
         toast.add({ title: "Tugas dihapus", type: "info" });
       },
     });
-  };
+  }
 
-  const handleDragStart = (event: DragStartEvent) => {
+  function handleDragStart(event: DragStartEvent) {
     const taskId = String(event.active.id);
     setActiveTaskId(taskId);
     setOverColumnStatus(findDropColumnStatus(taskId, allTasks));
-  };
+  }
 
-  const handleDragOver = (event: DragOverEvent) => {
+  function handleDragOver(event: DragOverEvent) {
     const overId = event.over ? String(event.over.id) : null;
     setOverColumnStatus(findDropColumnStatus(overId, allTasks));
-  };
+  }
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  function handleDragEnd(event: DragEndEvent) {
     const activeId = String(event.active.id);
     const overId = event.over ? String(event.over.id) : null;
 
@@ -154,12 +154,12 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
     }
 
     executeMove(activeId, movePayload);
-  };
+  }
 
-  const handleDragCancel = () => {
+  function handleDragCancel() {
     setActiveTaskId(null);
     setOverColumnStatus(null);
-  };
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -211,9 +211,9 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
             <div className="cursor-grabbing opacity-95">
               <TaskCard
                 task={activeTask}
-                onCyclePriority={NOOP}
-                onMoveDirection={NOOP}
-                onDelete={NOOP}
+                onCyclePriority={noop}
+                onMoveDirection={noop}
+                onDelete={noop}
               />
             </div>
           ) : null}

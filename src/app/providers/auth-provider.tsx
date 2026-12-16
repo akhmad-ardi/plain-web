@@ -83,23 +83,23 @@ export function AuthProvider({
     });
   }, [client, queryClient]);
 
-  const login = async (input: LoginInput) => {
+  async function login(input: LoginInput) {
     const response = await client.login(input);
     queryClient.clear();
     setUser(response.user);
     setIsBootstrapping(false);
     return response;
-  };
+  }
 
-  const register = async (input: RegisterInput) => {
+  async function register(input: RegisterInput) {
     const response = await client.register(input);
     queryClient.clear();
     setUser(response.user);
     setIsBootstrapping(false);
     return response;
-  };
+  }
 
-  const logout = async () => {
+  async function logout() {
     try {
       await client.logout();
     } catch {
@@ -109,7 +109,7 @@ export function AuthProvider({
       setUser(null);
       setIsBootstrapping(false);
     }
-  };
+  }
 
   return (
     <AuthContext.Provider

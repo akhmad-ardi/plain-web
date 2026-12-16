@@ -22,7 +22,7 @@ export function RegisterPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
 
@@ -50,7 +50,7 @@ export function RegisterPage() {
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }
 
   return (
     <Card className="w-full max-w-100 gap-5 p-6 md:p-8">

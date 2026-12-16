@@ -47,25 +47,25 @@ function SidebarProvider({
 
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const open = openProp ?? internalOpen;
-  const setOpen = (value: boolean | ((prev: boolean) => boolean)) => {
+  function setOpen(value: boolean | ((prev: boolean) => boolean)) {
     const openState = typeof value === "function" ? value(open) : value;
     if (setOpenProp) {
       setOpenProp(openState);
     } else {
       setInternalOpen(openState);
     }
-  };
+  }
 
-  const toggleSidebar = () => {
+  function toggleSidebar() {
     if (isMobile) {
       setOpenMobile((prev) => !prev);
     } else {
       setOpen((prev) => !prev);
     }
-  };
+  }
 
   React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+    function handleKeyDown(event: KeyboardEvent) {
       if (
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
         (event.metaKey || event.ctrlKey)

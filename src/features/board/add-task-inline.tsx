@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type SubmitEvent } from "react";
 import { Field, FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import type { CreateTaskInput, TaskStatus } from "@/lib/contracts";
@@ -19,13 +19,13 @@ export function AddTaskInline({ status, columnTitle, onCreate }: AddTaskInlinePr
 
   const errorId = `add-task-error-${status}`;
 
-  const resetForm = () => {
+  function resetForm() {
     setIsEditing(false);
     setTitle("");
     setErrorMessage(null);
-  };
+  }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = CreateTaskInputSchema.safeParse({ title, status });
     if (!parsed.success) {
@@ -47,9 +47,9 @@ export function AddTaskInline({ status, columnTitle, onCreate }: AddTaskInlinePr
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
       resetForm();
@@ -60,7 +60,7 @@ export function AddTaskInline({ status, columnTitle, onCreate }: AddTaskInlinePr
       event.preventDefault();
       event.currentTarget.form?.requestSubmit();
     }
-  };
+  }
 
   if (!isEditing) {
     return (

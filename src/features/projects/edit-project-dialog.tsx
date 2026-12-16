@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,7 +37,7 @@ function EditProjectForm({
   const [name, setName] = useState(project.name);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = UpdateProjectInputSchema.safeParse({ name });
     if (!parsed.success) {
@@ -55,7 +55,7 @@ function EditProjectForm({
         setErrorMessage("Gagal mengubah nama proyek. Coba lagi.");
       }
     }
-  };
+  }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
