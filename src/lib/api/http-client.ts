@@ -47,6 +47,7 @@ const DEFAULT_API_BASE_URL = "/api/v1";
 export interface HttpPlainApiClientOptions {
   baseUrl?: string;
   fetchFn?: typeof fetch;
+  onSessionExpired?: () => void;
 }
 
 interface RequestOptions {
@@ -155,13 +156,22 @@ async function mapErrorResponse(response: Response): Promise<PlainApiError> {
 export class HttpPlainApiClient implements PlainApiClient {
   private readonly baseUrl: string;
   private readonly fetchFn: typeof fetch;
+  private readonly sessionExpiredListeners: Set<() => void>;
   private accessToken: string | null;
+  private refreshPromise: Promise<AuthSessionResponse> | null;
+  private interceptorRefreshPromise: Promise<void> | null;
 
   constructor(options: HttpPlainApiClientOptions = {}) {
     this.baseUrl = normalizeBaseUrl(options.baseUrl);
     this.fetchFn =
       options.fetchFn ?? ((input, init) => globalThis.fetch(input, init));
+    this.sessionExpiredListeners = new Set();
+    if (options.onSessionExpired) {
+      this.sessionExpiredListeners.add(options.onSessionExpired);
+    }
     this.accessToken = null;
+    this.refreshPromise = null;
+    this.interceptorRefreshPromise = null;
   }
 
   getAccessToken(): string | null {
@@ -176,12 +186,55 @@ export class HttpPlainApiClient implements PlainApiClient {
     this.accessToken = null;
   }
 
+  onSessionExpired(listener: () => void): () => void {
+    this.sessionExpiredListeners.add(listener);
+    return () => {
+      this.sessionExpiredListeners.delete(listener);
+    };
+  }
+
+  private notifySessionExpired(): void {
+    for (const listener of [...this.sessionExpiredListeners]) {
+      listener();
+    }
+  }
+
   private buildUrl(path: string): string {
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
     return `${this.baseUrl}${normalizedPath}`;
   }
 
-  private async executeFetch(options: RequestOptions): Promise<Response> {
+  private refreshForRetry(originalError: PlainApiError): Promise<void> {
+    if (this.interceptorRefreshPromise !== null) {
+      return this.interceptorRefreshPromise;
+    }
+
+    const pending = (async () => {
+      try {
+        await this.refresh();
+      } catch (refreshError) {
+        this.accessToken = null;
+        this.notifySessionExpired();
+        if (refreshError instanceof PlainApiError && refreshError.status === 401) {
+          throw refreshError;
+        }
+        throw originalError;
+      }
+    })().finally(() => {
+      if (this.interceptorRefreshPromise === pending) {
+        this.interceptorRefreshPromise = null;
+      }
+    });
+
+    this.interceptorRefreshPromise = pending;
+    return pending;
+  }
+
+  private async executeFetch(
+    options: RequestOptions,
+    allowRetry = true,
+  ): Promise<Response> {
+    const tokenUsed = options.auth ? this.accessToken : null;
     const headers = new Headers();
     headers.set("Accept", "application/json");
 
@@ -190,8 +243,8 @@ export class HttpPlainApiClient implements PlainApiClient {
       headers.set("Content-Type", "application/json");
     }
 
-    if (options.auth && this.accessToken !== null) {
-      headers.set("Authorization", `Bearer ${this.accessToken}`);
+    if (options.auth && tokenUsed !== null) {
+      headers.set("Authorization", `Bearer ${tokenUsed}`);
     }
 
     let response: Response;
@@ -211,7 +264,22 @@ export class HttpPlainApiClient implements PlainApiClient {
     }
 
     if (!response.ok) {
-      throw await mapErrorResponse(response);
+      const mappedError = await mapErrorResponse(response);
+
+      if (options.auth && mappedError.status === 401) {
+        if (allowRetry) {
+          if (this.accessToken !== null && this.accessToken !== tokenUsed) {
+            return this.executeFetch(options, false);
+          }
+          await this.refreshForRetry(mappedError);
+          return this.executeFetch(options, false);
+        }
+
+        this.accessToken = null;
+        this.notifySessionExpired();
+      }
+
+      throw mappedError;
     }
 
     return response;
@@ -266,7 +334,7 @@ export class HttpPlainApiClient implements PlainApiClient {
     return session;
   }
 
-  async refresh(): Promise<AuthSessionResponse> {
+  private async executeRefresh(): Promise<AuthSessionResponse> {
     try {
       const session = await this.requestJson({
         method: "POST",
@@ -282,6 +350,21 @@ export class HttpPlainApiClient implements PlainApiClient {
       }
       throw error;
     }
+  }
+
+  async refresh(): Promise<AuthSessionResponse> {
+    if (this.refreshPromise !== null) {
+      return this.refreshPromise;
+    }
+
+    const pending = this.executeRefresh().finally(() => {
+      if (this.refreshPromise === pending) {
+        this.refreshPromise = null;
+      }
+    });
+
+    this.refreshPromise = pending;
+    return pending;
   }
 
   async logout(): Promise<void> {
