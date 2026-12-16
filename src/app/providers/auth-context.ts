@@ -11,6 +11,7 @@ export interface AuthContextValue {
   client: PlainApiClient;
   user: User | null;
   isAuthenticated: boolean;
+  isBootstrapping: boolean;
   login: (input: LoginInput) => Promise<AuthSessionResponse>;
   register: (input: RegisterInput) => Promise<AuthSessionResponse>;
   logout: () => Promise<void>;

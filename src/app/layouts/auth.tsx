@@ -1,9 +1,14 @@
 import { Navigate, Outlet } from "react-router";
 import { useAuth } from "@/app/providers/auth-context";
+import { SessionBootstrapFallback } from "@/app/routes/session-bootstrap-fallback";
 import { ThemeToggleButton } from "@/components/theme-toggle-button";
 
 export function AuthLayout() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isBootstrapping } = useAuth();
+
+  if (isBootstrapping) {
+    return <SessionBootstrapFallback />;
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;

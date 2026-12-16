@@ -15,6 +15,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast-manager";
 import {
   BOARD_COLUMNS,
   PRIORITY_META,
@@ -73,6 +74,7 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
 
   const handleCreateTask = async (input: CreateTaskInput) => {
     await createTaskMutation.mutateAsync(input);
+    toast.add({ title: "Tugas ditambahkan", type: "success" });
   };
 
   const handleCyclePriority = (task: Task) => {
@@ -87,6 +89,11 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
     const parsed = MoveTaskInputSchema.safeParse(rawInput);
     if (!parsed.success) {
       setMoveError(parsed.error.issues[0]?.message ?? "Tugas gagal dipindah. Coba lagi.");
+      return;
+    }
+
+    if (parsed.data.after_id === taskId || parsed.data.before_id === taskId) {
+      setMoveError("Posisi tujuan tidak valid");
       return;
     }
 
@@ -112,7 +119,11 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
   };
 
   const handleDeleteTask = (taskId: string) => {
-    deleteTaskMutation.mutate(taskId);
+    deleteTaskMutation.mutate(taskId, {
+      onSuccess: () => {
+        toast.add({ title: "Tugas dihapus", type: "info" });
+      },
+    });
   };
 
   const handleDragStart = (event: DragStartEvent) => {

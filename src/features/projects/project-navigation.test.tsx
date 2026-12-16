@@ -70,6 +70,7 @@ describe("ProjectNavigation & responsif sidebar proyek", () => {
     await user.type(screen.getByLabelText("Nama proyek baru"), "Kampanye Q2{Enter}");
 
     expect(await screen.findByRole("heading", { name: "Kampanye Q2" })).toBeInTheDocument();
+    expect(await screen.findByText("Proyek dibuat")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Kampanye Q2\s*0/i })).toHaveAttribute(
       "aria-current",
       "true",
@@ -96,8 +97,9 @@ describe("ProjectNavigation & responsif sidebar proyek", () => {
     await user.click(screen.getByRole("button", { name: "Simpan" }));
 
     await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.queryByRole("dialog", { name: "Ubah nama proyek" })).not.toBeInTheDocument();
     });
+    expect(await screen.findByText("Nama proyek diperbarui")).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: /Rencana Q1 Final\s*0/i })).toBeInTheDocument();
   });
 
@@ -117,6 +119,7 @@ describe("ProjectNavigation & responsif sidebar proyek", () => {
       expect(screen.queryByRole("link", { name: /Peluncuran Beta/i })).not.toBeInTheDocument();
     });
     expect(await screen.findByRole("heading", { name: "Website Klien A" })).toBeInTheDocument();
+    expect(await screen.findByText("Proyek dihapus")).toBeInTheDocument();
   });
 
   it("keluar dari sesi dan mengarahkan ke /login saat tombol Keluar diklik", async () => {
@@ -129,5 +132,21 @@ describe("ProjectNavigation & responsif sidebar proyek", () => {
 
     expect(await screen.findByRole("heading", { name: "Masuk ke Plain" })).toBeInTheDocument();
     expect(client.getAccessToken()).toBeNull();
+  });
+
+  it("mengubah tema melalui Switch di footer sidebar", async () => {
+    const user = userEvent.setup();
+    const client = new MockPlainApiClient({ storage: localStorage });
+    renderApp(client);
+
+    const themeSwitch = await screen.findByRole("switch", { name: "Aktifkan tema gelap" });
+    expect(themeSwitch).toHaveAttribute("aria-checked", "false");
+
+    await user.click(themeSwitch);
+    expect(screen.getByRole("switch", { name: "Aktifkan tema terang" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 });

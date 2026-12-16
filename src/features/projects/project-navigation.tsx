@@ -12,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -25,6 +26,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { toast } from "@/components/ui/toast-manager";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AddProjectInline } from "@/features/projects/add-project-inline";
 import { DeleteProjectDialog } from "@/features/projects/delete-project-dialog";
 import { EditProjectDialog } from "@/features/projects/edit-project-dialog";
@@ -55,6 +58,7 @@ export function ProjectNavigation() {
       input,
     });
     setProjectToEdit(null);
+    toast.add({ title: "Nama proyek diperbarui", type: "success" });
   };
 
   const handleConfirmDelete = async () => {
@@ -66,6 +70,7 @@ export function ProjectNavigation() {
 
     await deleteProjectMutation.mutateAsync(deletedId);
     setProjectToDelete(null);
+    toast.add({ title: "Proyek dihapus", type: "info" });
 
     if (projectId === deletedId) {
       const nextProject = remaining[0];
@@ -90,7 +95,8 @@ export function ProjectNavigation() {
           </Link>
         </SidebarHeader>
 
-        <SidebarFooter className="order-2 ml-auto flex-row items-center gap-1.5 py-2 pr-5 md:order-3 md:mt-6 md:ml-0 md:flex-col md:items-stretch md:gap-3 md:border-t md:border-line md:px-0 md:pt-4 md:pb-0">
+        <SidebarFooter className="order-2 ml-auto flex-row items-center gap-1.5 py-2 pr-5 md:order-3 md:mt-6 md:ml-0 md:flex-col md:items-stretch md:gap-3 md:px-0 md:pt-0 md:pb-0">
+          <Separator className="hidden md:block" />
           {user ? (
             <p className="hidden truncate text-[13px] leading-[1.4] text-muted md:block">
               {user.email}
@@ -98,17 +104,24 @@ export function ProjectNavigation() {
           ) : null}
           <div className="flex items-center justify-between gap-2">
             <ThemeToggleButton />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleLogout}
-              aria-label="Keluar"
-              className="h-10 gap-1.5 px-2.5 md:h-7 md:flex-1 md:justify-center md:px-2.5 md:text-[13px]"
-            >
-              <LogOut className="size-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Keluar</span>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleLogout}
+                    aria-label="Keluar"
+                    className="h-10 gap-1.5 px-2.5 md:h-7 md:flex-1 md:justify-center md:px-2.5 md:text-[13px]"
+                  />
+                }
+              >
+                <LogOut className="size-3.5" aria-hidden="true" />
+                <span className="hidden md:inline">Keluar</span>
+              </TooltipTrigger>
+              <TooltipContent>Keluar dari akun</TooltipContent>
+            </Tooltip>
           </div>
         </SidebarFooter>
 
@@ -145,17 +158,24 @@ export function ProjectNavigation() {
                         </SidebarMenuButton>
 
                         <DropdownMenu>
-                          <DropdownMenuTrigger
-                            render={
-                              <SidebarMenuAction
-                                showOnHover
-                                type="button"
-                                aria-label={`Aksi proyek ${project.name}`}
-                              />
-                            }
-                          >
-                            <MoreHorizontal className="size-3.5" aria-hidden="true" />
-                          </DropdownMenuTrigger>
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <DropdownMenuTrigger
+                                  render={
+                                    <SidebarMenuAction
+                                      showOnHover
+                                      type="button"
+                                      aria-label={`Aksi proyek ${project.name}`}
+                                    />
+                                  }
+                                />
+                              }
+                            >
+                              <MoreHorizontal className="size-3.5" aria-hidden="true" />
+                            </TooltipTrigger>
+                            <TooltipContent>Aksi proyek</TooltipContent>
+                          </Tooltip>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => setProjectToEdit(project)}>
                               <Pencil className="size-3.5" aria-hidden="true" />
@@ -177,6 +197,7 @@ export function ProjectNavigation() {
                   <SidebarMenuItem className="shrink-0 md:mt-2 md:w-full">
                     <AddProjectInline
                       onCreated={(created) => {
+                        toast.add({ title: "Proyek dibuat", type: "success" });
                         navigate(`/projects/${created.id}`);
                       }}
                     />

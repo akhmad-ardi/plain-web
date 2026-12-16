@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { Input } from "@/components/ui/input";
+import { Field, FieldError } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
 import type { CreateTaskInput, TaskStatus } from "@/lib/contracts";
 import { PlainApiError } from "@/lib/schemas/api-error";
 import { CreateTaskInputSchema } from "@/lib/schemas/task";
@@ -48,10 +49,16 @@ export function AddTaskInline({ status, columnTitle, onCreate }: AddTaskInlinePr
     }
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
       resetForm();
+      return;
+    }
+
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
     }
   };
 
@@ -68,29 +75,28 @@ export function AddTaskInline({ status, columnTitle, onCreate }: AddTaskInlinePr
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-1">
-      <Input
-        autoFocus
-        value={title}
-        onChange={(event) => {
-          setTitle(event.target.value);
-          if (errorMessage) {
-            setErrorMessage(null);
-          }
-        }}
-        onKeyDown={handleKeyDown}
-        placeholder="Judul tugas, lalu Enter"
-        aria-label={`Judul tugas baru di kolom ${columnTitle}`}
-        aria-invalid={Boolean(errorMessage)}
-        aria-describedby={errorMessage ? errorId : undefined}
-        disabled={isSubmitting}
-        className="rounded-card border-accent px-3.5 py-2.5"
-      />
-      {errorMessage ? (
-        <p id={errorId} className="text-[13px] leading-[1.4] text-pri-high">
-          {errorMessage}
-        </p>
-      ) : null}
+    <form onSubmit={handleSubmit} noValidate>
+      <Field data-invalid={Boolean(errorMessage)}>
+        <Textarea
+          autoFocus
+          rows={2}
+          value={title}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            if (errorMessage) {
+              setErrorMessage(null);
+            }
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder="Judul tugas, lalu Enter"
+          aria-label={`Judul tugas baru di kolom ${columnTitle}`}
+          aria-invalid={Boolean(errorMessage)}
+          aria-describedby={errorMessage ? errorId : undefined}
+          disabled={isSubmitting}
+          className="min-h-14 resize-none border-accent"
+        />
+        <FieldError id={errorId}>{errorMessage}</FieldError>
+      </Field>
     </form>
   );
 }

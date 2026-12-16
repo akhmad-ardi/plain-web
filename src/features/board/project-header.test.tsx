@@ -26,9 +26,9 @@ describe("ProjectHeader, Progress & Search", () => {
     renderBoardApp(client);
 
     expect(await screen.findByRole("heading", { name: "Peluncuran Beta" })).toBeInTheDocument();
-    const progress = await screen.findByRole("progressbar", { name: "Progres proyek" });
+    expect(await screen.findByText("6 dari 11 tugas selesai")).toBeInTheDocument();
+    const progress = screen.getByRole("progressbar", { name: "Progres proyek" });
     expect(progress).toHaveAttribute("aria-valuenow", "55");
-    expect(screen.getByText("6 dari 11 tugas selesai")).toBeInTheDocument();
   });
 
   it("menampilkan 0 dari 0 tugas selesai pada proyek kosong (Rencana Q1)", async () => {
@@ -39,9 +39,9 @@ describe("ProjectHeader, Progress & Search", () => {
     await user.click(await screen.findByRole("link", { name: /Rencana Q1/i }));
 
     expect(await screen.findByRole("heading", { name: "Rencana Q1" })).toBeInTheDocument();
-    const progress = await screen.findByRole("progressbar", { name: "Progres proyek" });
+    expect(await screen.findByText("0 dari 0 tugas selesai")).toBeInTheDocument();
+    const progress = screen.getByRole("progressbar", { name: "Progres proyek" });
     expect(progress).toHaveAttribute("aria-valuenow", "0");
-    expect(screen.getByText("0 dari 0 tugas selesai")).toBeInTheDocument();
   });
 
   it("menyaring tugas berdasarkan kata kunci dan menjaga angka progres tetap utuh", async () => {
