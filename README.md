@@ -2,7 +2,7 @@
 
 Antarmuka frontend SPA untuk **Plain** (Kanban task manager) yang dibangun dengan **Vite**, **React 19 + React Compiler**, **TypeScript**, **Tailwind CSS v4**, **shadcn/ui**, **TanStack Query**, **dnd-kit**, dan **Zod v4** menggunakan **Bun**.
 
-> **Kontrak API (Single Source of Truth):** Lihat [`../docs/API_Contract.md`](../docs/API_Contract.md) untuk spesifikasi lengkap 14 endpoint `/api/v1`, skema validasi, kode galat, dan keamanan token.
+> **Kontrak & Validasi Klien:** Seluruh tipe domain, validasi *runtime* Zod v4, dan kontrak 14 endpoint (`/api/v1`) didefinisikan di [`src/lib/schemas/`](src/lib/schemas/) serta [`src/lib/contracts.ts`](src/lib/contracts.ts), dengan adapter HTTP nyata di [`src/lib/api/http-client.ts`](src/lib/api/http-client.ts).
 
 ---
 
@@ -61,7 +61,7 @@ cp .env.example .env
 
 ## Menjalankan Secara Lokal
 
-Pastikan backend API Plain sudah berjalan di `http://localhost:8080` (lihat [`../api/README.md`](../api/README.md)), lalu jalankan:
+Pastikan backend API Plain sudah berjalan di `http://localhost:8080` (dapat disesuaikan lewat `VITE_API_PROXY_TARGET`), lalu jalankan:
 
 ```bash
 # Instal dependensi
