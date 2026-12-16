@@ -92,6 +92,11 @@ export function KanbanBoard({ projectId, allTasks, visibleTasks }: KanbanBoardPr
       return;
     }
 
+    if (parsed.data.after_id === taskId || parsed.data.before_id === taskId) {
+      setMoveError("Posisi tujuan tidak valid");
+      return;
+    }
+
     setMoveError(null);
     moveTaskMutation.mutate({
       taskId,

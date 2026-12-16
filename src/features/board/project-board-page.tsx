@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { useParams } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { Navigate, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -10,12 +11,24 @@ import { KanbanBoard } from "@/features/board/kanban-board";
 import { ProjectHeader } from "@/features/board/project-header";
 import { useProjectTasksQuery } from "@/features/board/use-tasks";
 import { useProjectsQuery } from "@/features/projects/use-projects";
+import { queryKeys } from "@/lib/api/query-keys";
 import type { Project } from "@/lib/contracts";
 import { PlainApiError } from "@/lib/schemas/api-error";
 
 function ProjectBoardContent({ project }: { project: Project }) {
+  const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const tasksQuery = useProjectTasksQuery(project.id);
+  const isProjectNotFoundError =
+    tasksQuery.isError &&
+    tasksQuery.error instanceof PlainApiError &&
+    tasksQuery.error.status === 404;
+
+  useEffect(() => {
+    if (isProjectNotFoundError) {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.projects });
+    }
+  }, [isProjectNotFoundError, queryClient]);
 
   const tasks = tasksQuery.data?.tasks ?? [];
   const progress = calculateProjectProgress(tasks);
@@ -73,9 +86,28 @@ export function ProjectBoardPage() {
     );
   }
 
-  const project = projectsQuery.data?.projects.find((item) => item.id === projectId);
+  if (projectsQuery.isError) {
+    const message =
+      projectsQuery.error instanceof PlainApiError
+        ? projectsQuery.error.message
+        : "Gagal memuat daftar proyek. Coba lagi.";
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{message}</AlertDescription>
+      </Alert>
+    );
+  }
+
+  const projects = projectsQuery.data?.projects ?? [];
+  const project = projects.find((item) => item.id === projectId);
   if (!project) {
-    return <p className="text-[15px] text-muted">Proyek tidak ditemukan.</p>;
+    const firstProject = projects[0];
+    return (
+      <Navigate
+        to={firstProject ? `/projects/${firstProject.id}` : "/projects"}
+        replace
+      />
+    );
   }
 
   return <ProjectBoardContent key={project.id} project={project} />;
